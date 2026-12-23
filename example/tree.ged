@@ -1,0 +1,26 @@
+0 HEAD
+1 GEDC
+2 VERS 5.5.1
+1 CHAR UTF-8
+0 @I1@ INDI
+1 NAME Пётр Андреевич /Примеров/
+1 SEX M
+1 BIRT
+2 DATE 05 MAR 1990
+0 @I2@ INDI
+1 NAME Андрей Павлович /Примеров/
+1 SEX M
+1 BIRT
+2 DATE 1962
+0 @I3@ INDI
+1 NAME Мария Олеговна /Примерова/
+2 SURN Образцова
+1 SEX F
+1 BIRT
+2 DATE 12 JUL 1964
+0 @F1@ FAM
+1 HUSB @I2@
+1 WIFE @I3@
+1 MARR
+1 CHIL @I1@
+0 TRLR
