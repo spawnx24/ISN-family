@@ -30,4 +30,4 @@ python3 src/build.py example/tree.ged example/config.json src/template.html font
 
 ## Сайт под паролем
 
-`node src/lock.js dist/family-guest.html dist/index.html < private/password.txt` шифрует готовый сайт (AES-256-GCM). Пароль хранить только в `private/`.
+`node src/lock.js dist/family-guest.html dist/site < private/password.txt` готовит папку для хостинга: лёгкая страница входа и зашифрованные части (AES-256-GCM). Древо грузится после ввода пароля, снимки следом. Нужен веб-сервер: с диска такая страница не откроется. Пароль хранить только в `private/`.
