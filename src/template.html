@@ -54,6 +54,9 @@ p b,.link b{font-weight:500}
 form label{display:block;margin-top:12px;font-size:14px;color:var(--mute)}form input:not([type=checkbox]),form select,form textarea{display:block;width:100%;margin-top:4px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:8px;padding:8px 10px;font-size:16px}
 .err{color:var(--bad)}
 .link{border-top:1px solid var(--edge);padding:10px 0}.link>div{display:flex;gap:10px;justify-content:space-between;align-items:baseline}.link label{margin-top:6px}form p.mute{font-size:14px}
+.kr{display:flex;align-items:center;gap:12px;width:100%;padding:7px 8px;margin:0 -8px;box-sizing:content-box;border:0;border-radius:8px;background:none;color:inherit;text-align:left;cursor:pointer;font:inherit}.kr:hover{background:var(--line)}
+.kr .face{flex:none;width:52px;height:52px;border-radius:6px;font-size:18px;font-weight:500}.kr span.face{background:var(--c);color:#fff}.kr>span:last-child{min-width:0;display:grid;gap:4px;justify-items:start}.kr b{font-weight:500;line-height:1.25}
+.tag{display:inline-block;font-style:normal;font-size:14px;line-height:1.3;padding:2px 9px;border-radius:6px;background:color-mix(in srgb,var(--c,var(--mute)) 16%,var(--card));color:color-mix(in srgb,var(--c,var(--mute)) 62%,var(--ink))}.rel .tag{font-size:16px;padding:4px 12px}
 .kin{border-top:1px solid var(--edge);margin-top:12px;padding-top:11px}.kin+.kin{margin-top:11px}.kin summary{font-weight:500;cursor:pointer}.kin summary span{font-weight:400}.kin div{padding:2px 0}
 .chk{display:flex!important;gap:10px;align-items:flex-start;color:var(--ink)!important;font-size:16px!important}.chk input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--hi)}
 #tip{position:absolute;left:16px;right:16px;top:14px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--card);border:1px solid var(--hi);border-radius:8px;padding:9px 14px;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;z-index:2}
@@ -104,8 +107,8 @@ function index(){P=new Map(D.people.map(p=>[p.id,p]));for(const p of D.people){p
  for(const f of D.families){const h=get(f.h),w=get(f.w);if(h&&w){h.sp.push({p:w,f});w.sp.push({p:h,f})}
   for(const k of f.kids){const c=get(k);for(const a of[h,w])if(a){c.par.includes(a)||c.par.push(a);a.ch.includes(c)||a.ch.push(c)}}}}
 function up(p){const m=new Map([[p,0]]);for(const[x,n]of m)for(const a of x.par)m.has(a)||m.set(a,n+1);return m}
-function blood(me,x){const A=up(me),B=up(x);let best=null;for(const[c,a]of A)if(B.has(c)){const b=B.get(c);if(!best||a+b<best.a+best.b)best={a,b}}
- if(!best)return'';const{a,b}=best,d=Math.abs(a-b),pra='пра'.repeat(Math.max(0,d-2)),dw=i=>['','','двоюродн','троюродн','четвероюродн','пятиюродн'][i],adj=(i,s)=>dw(i)?dw(i)+g(x,'ый ','ая ')+s:s;
+function common(me,x){const A=up(me),B=up(x);let best=null;for(const[c,a]of A)if(B.has(c)){const b=B.get(c);if(!best||a+b<best.a+best.b)best={a,b}}return best}
+function blood(me,x){const best=common(me,x);if(!best)return'';const{a,b}=best,d=Math.abs(a-b),pra='пра'.repeat(Math.max(0,d-2)),dw=i=>['','','двоюродн','троюродн','четвероюродн','пятиюродн'][i],adj=(i,s)=>dw(i)?dw(i)+g(x,'ый ','ая ')+s:s;
  if(!a&&!b)return'это вы';if(!b)return a==1?g(x,'отец','мать'):pra+g(x,'дедушка','бабушка');if(!a)return b==1?g(x,'сын','дочь'):pra+g(x,'внук','внучка');
  if(a==1&&b==1){const n=me.par.filter(q=>x.par.includes(q));return g(x,'брат','сестра')+(n.length==1&&me.par.length==2&&x.par.length==2?n[0].sex=='F'?' по матери':' по отцу':'')}
  if(Math.min(a,b)>5)return g(x,'дальний родственник','дальняя родственница');
@@ -120,18 +123,30 @@ function term(me,x){const r=blood(me,x);if(r)return r;
  for(const s of me.sp)if(!s.f.div){if(x.par.includes(s.p))return g(x,'пасынок','падчерица');const q=blood(s.p,x),w=s.p.sex=='F';
   if(/^(отец|мать)$/.test(q))return w?g(x,'тесть','тёща'):g(x,'свёкор','свекровь');if(/^(брат|сестра)/.test(q))return w?g(x,'шурин','свояченица'):g(x,'деверь','золовка')}
  for(const s of x.sp)if(!s.f.div){const q=blood(me,s.p);if(/^(сын|дочь|брат|сестра|внук|внучка)/.test(q))return g(x,'зять','невестка')}
+ for(const c of me.ch)for(const s of c.sp)if(!s.f.div&&s.p.par.includes(x))return g(x,'сват','сватья');
+ if(x.sex=='M')for(const s of me.sp)if(!s.f.div&&s.p.sex=='F')for(const q of x.sp)if(!q.f.div&&q.p.sex=='F'&&/^сестра/.test(blood(s.p,q.p)))return'свояк';
  for(const a of me.par)for(const s of a.sp)if(s.f.married&&!s.f.div&&x.par.includes(s.p)&&!me.par.some(b=>x.par.includes(b)))return g(x,'сводный брат','сводная сестра');
  return''}
-// Название для любого связанного человека: если короткого нет, цепочка от ближайшего названного
-function rels(me){const R=new Map([[me,{t:'это вы',n:0}]]),from=new Map([[me,null]]);
- for(const p of from.keys()){const step=[...p.par.map(q=>[q,g(q,'отец','мать')]),...p.sp.map(s=>[s.p,spw(s.p,s.f)]),...p.ch.map(q=>[q,g(q,'сын','дочь')]),...p.par.flatMap(a=>a.ch).filter(q=>q!=p).map(q=>[q,g(q,'брат','сестра')])];
-  for(const[q,w]of step)if(!from.has(q)){from.set(q,p);const t=term(me,q),b=R.get(p);R.set(q,t?{t,own:1}:{t:(b.own?`${p.first} (${b.t})`:b.t)+' → '+w})}}
+// Родительный падеж: склоняется всё до первого существительного, дальше слова уже стоят в нём
+const GEN={отец:'отца',мать:'матери',дочь:'дочери',пасынок:'пасынка',свёкор:'свёкра',свекровь:'свекрови',тесть:'тестя',зять:'зятя',деверь:'деверя',сватья:'сватьи'};
+function genitive(s){let end=false;return s.split(' ').map(w=>{if(end)return w;if(/[ыи]й$/.test(w))return w.replace(/ый$/,'ого').replace(/ий$/,'его');if(/(ая|яя)$/.test(w))return w.replace(/шая$|яя$/,m=>m=='шая'?'шей':'ей').replace(/ая$/,'ой');end=true;
+ return GEN[w]||(/[гкхжчшщ]а$/.test(w)?w.slice(0,-1)+'и':/а$/.test(w)?w.slice(0,-1)+'ы':/я$/.test(w)?w.slice(0,-1)+'и':w+'а')}).join(' ')}
+// Родство со всеми связанными людьми. t: название, n: сколько слов родства в цепочке, own: начинается с супруга, m: сколько браков в цепочке
+// Короткое название (сват, шурин) берётся первым, иначе составное: «жена двоюродного брата», «дядя жены»
+function rels(me){const R=new Map([[me,{t:'это вы',n:0,m:0,d:0,wed:1}]]),done=new Set,less=(a,b)=>a.m-b.m||a.div-b.div||a.d-b.d;
+ for(;;){let p=null;for(const[q,v]of R)if(!done.has(q)&&(!p||less(v,R.get(p))<0))p=q;if(!p)break;done.add(p);const v=R.get(p);
+  const put=(x,w,d,m,div,wed)=>{if(done.has(x))return;const c={d:v.d+d,m:v.m+m,div:(v.div||0)+div,wed,own:v.own||p==me&&!!m},o=R.get(x);if(o&&less(o,c)<=0)return;const t=term(me,x);c.n=t?1:v.n+1;c.t=t||(c.n>3||v.far?'дальняя родня':w.replace(/( по (отцу|матери))?$/,(s='')=>' '+genitive(v.t)+(s||'')));c.far=c.t=='дальняя родня';R.set(x,c)};
+  for(const s of p.sp)put(s.p,spw(s.p,s.f),1,1,s.f.div?1:0,1);
+  if(v.wed)for(const x of D.people){const c=x!=p&&common(p,x);if(c)put(x,blood(p,x),c.a+c.b,0,0,0)}
+  else for(const x of[...p.par,...p.ch])if(!R.has(x))put(x,'',1,1,0,1)}
+ for(const v of R.values())if(!v.t.trim())v.t='дальняя родня';
  return R}
 function rel(x){const me=get(D.me);return me?rels(me).get(x)?.t||'':''}
 const sibs=p=>[...new Set(p.par.flatMap(a=>a.ch))].filter(c=>c!=p);
 // Вся родня человека по группам
-function kin(p){const near=new Set([p,...p.par,...p.sp.map(s=>s.p),...p.ch,...sibs(p)]),A=up(p),G=[['Бабушки, дедушки и предки'],['Внуки и потомки'],['Дяди, тёти и старшая родня'],['Двоюродные и дальние братья и сёстры'],['Племянники'],['Родня по браку']].map(x=>[x[0],[]]);
- for(const[x,v]of rels(p)){if(near.has(x))continue;let i=5;if(blood(p,x)){const B=up(x);let a=0,b=0,m=99;for(const[c,n]of A)if(B.has(c)&&n+B.get(c)<m){a=n;b=B.get(c);m=a+b}i=!b?0:!a?1:a>b?2:a==b?3:4}G[i][1].push([x,v.t])}
+function kin(p){const near=new Set([p,...p.par,...p.sp.map(s=>s.p),...p.ch,...sibs(p)]),A=up(p),G=[['Бабушки, дедушки и предки'],['Внуки и потомки'],['Дяди, тёти и старшая родня'],['Двоюродные и дальние братья и сёстры'],['Племянники'],[p.sp.some(s=>s.p.sex=='M')?'Родня мужа':'Родня жены'],['Мужья и жёны родных'],['Сваты'],['Родня по браку'],['Дальняя родня по браку']].map(x=>[x[0],[]]);
+ for(const[x,v]of rels(p)){if(near.has(x))continue;let i=v.far?9:v.own?5:v.wed&&v.m==1?6:/^сват/.test(v.t)?7:8;if(blood(p,x)){const B=up(x);let a=0,b=0,m=99;for(const[c,n]of A)if(B.has(c)&&n+B.get(c)<m){a=n;b=B.get(c);m=a+b}i=!b?0:!a?1:a>b?2:a==b?3:4}G[i][1].push([x,v.far?'':v.t,v.d])}
+ for(const x of G)x[1].sort((a,b)=>a[2]-b[2]);
  return G.filter(x=>x[1].length)}
 // Раскладка древа: поколения по слоям, супруги рядом
 const W=176,H=286,G=44,GAP=132; // карточка и промежутки кратны шагу сетки 22
@@ -276,14 +291,15 @@ T.addEventListener('focusin',e=>{T.scrollTop=T.scrollLeft=0;if(e.target.matches(
 const lk=p=>`<button class="lnk" data-id="${p.id}">${esc(full(p))}</button>`;
 const lost=n=>n?`<p class="mute">Не перенесено с прежнего сайта: ${n} фото</p>`:'';
 const evs=e=>`<p><b>${esc(e.title)}</b>${e.date?`, ${fmt(e.date)}`:''}</p>${e.text?`<p>${esc(e.text).replace(/\n/g,'<br>')}</p>`:''}${e.photos.length?`<div class="pics">${e.photos.map((s,i)=>`<button data-pic aria-label="Открыть фото ${i+1}"><img src="${s}" alt=""></button>`).join('')}</div>`:''}${lost(e.lost)}`;
+const tag=w=>w?`<em class="tag">${esc(w)}</em>`:'',kr=(p,w)=>`<button class="kr ${bc(p).split(' ')[0]}" data-id="${p.id}">${face(p)}<span><b>${esc(full(p))}</b>${tag(w)}</span></button>`;
 const openKin=new Set;document.addEventListener('toggle',e=>{const n=e.target.dataset?.kin;if(n)e.target.open?openKin.add(n):openKin.delete(n)},true);
 function card(){const s=$('#side'),p=get(sel);s.hidden=!p;if(!p)return;const r=rel(p),sib=sibs(p),B=(t,a)=>a.length?`<h3>${t}</h3>${a.join('')}`:'';
  s.innerHTML=`<button class="btn x" data-close aria-label="Закрыть">✕</button>${p.photo?.startsWith('data:video')?`<video class="big" controls src="${p.photo}"></video>`:p.photo?`<button class="ph" data-pic aria-label="Открыть фотографию"><img src="${p.photo}" alt="${esc(full(p))}"></button>`:face(p,'big')}<h2>${esc(full(p))}</h2>
- ${r&&!(guest&&p.id==D.me)?`<p class="rel">${esc(r[0].toUpperCase()+r.slice(1))}${guest?`<br><span class="mute">если считать от: ${esc(full(get(D.me)))}</span>`:''}</p>`:''}${p.maiden?`<p class="mute">При рождении ${esc(p.maiden)}</p>`:''}
+ ${r&&!(guest&&p.id==D.me)?`<p class="rel ${bc(p).split(' ')[0]}">${tag(r)}${guest?`<br><span class="mute">если считать от: ${esc(full(get(D.me)))}</span>`:''}</p>`:''}${p.maiden?`<p class="mute">При рождении ${esc(p.maiden)}</p>`:''}
  ${p.birth||p.birthPlace?`<p>${g(p,'Родился','Родилась')}: ${esc([fmt(p.birth),p.birthPlace].filter(Boolean).join(', '))}</p>`:''}${p.dead?`<p>${g(p,'Умер','Умерла')}: ${esc(fmt(p.death)||'дата неизвестна')}</p>`:''}
  ${p.note?`<p>${esc(p.note).replace(/\n/g,'<br>')}</p>`:''}${p.lost&&!p.photo?'<p class="mute">Портрет не перенесён с прежнего сайта</p>':''}
- ${B('Родители',p.par.map(a=>`<div>${lk(a)}</div>`))}${B('Супруги',p.sp.map(a=>`<div>${lk(a.p)} <span class="mute">${spw(a.p,a.f)}</span></div>`))}${B('Дети',p.ch.map(a=>`<div>${lk(a)}</div>`))}${B('Братья и сёстры',sib.map(a=>`<div>${lk(a)} <span class="mute">${blood(p,a)}</span></div>`))}
- ${kin(p).map(([n,a])=>`<details class="kin" data-kin="${n}" ${openKin.has(n)?'open':''}><summary>${n} <span class="mute">${a.length}</span></summary>${a.map(([q,w])=>`<div>${lk(q)} <span class="mute">${esc(w)}</span></div>`).join('')}</details>`).join('')}
+ ${B('Родители',p.par.map(a=>kr(a,blood(p,a))))}${B('Супруги',p.sp.map(a=>kr(a.p,spw(a.p,a.f))))}${B('Дети',p.ch.map(a=>kr(a,blood(p,a))))}${B('Братья и сёстры',sib.map(a=>kr(a,blood(p,a))))}
+ ${kin(p).map(([n,a])=>`<details class="kin" data-kin="${n}" ${openKin.has(n)?'open':''}><summary>${n} <span class="mute">${a.length}</span></summary>${a.map(([q,w])=>kr(q,w)).join('')}</details>`).join('')}
  ${B('События',p.events.map(evs))}${B('Места',p.places.map(a=>`<p><b>${esc(a.title)}</b>${a.text?`<br>${esc(a.text)}`:''}</p>`))}
  <div class="row"><button class="btn go" data-edit>Изменить</button><button class="btn" data-links>Изменить связи</button><button class="btn" data-from>Древо от этого человека</button><button class="btn" data-add>Добавить родственника</button>${p.id!=D.me?'<button class="btn" data-me>'+(guest?'Это я':'Считать родство отсюда')+'</button>':''}</div>`;s.scrollTop=0}
 function form(add){const p=add?{first:'',last:'',maiden:'',sex:'M',birth:'',birthPlace:'',death:'',note:''}:get(sel),b=get(sel),I=(n,t,v)=>`<label>${t}<input name="${n}" value="${esc(v)}"></label>`;
