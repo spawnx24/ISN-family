@@ -8,10 +8,10 @@
 
 ```
 mkdir -p dist
-python3 src/build.py example/tree.ged example/config.json src/template.html fonts example dist/site.html
+python3 src/build.py example/tree.ged example/config.json src/template.html fonts example dist/site.html example/archive.json example example/none.json
 ```
 
-Появятся два файла: `dist/site.html` работает сам по себе, `dist/site-claude.html` предназначен для показа внутри Claude.
+Появятся три файла: `dist/site.html` работает сам по себе, `dist/site-claude.html` предназначен для показа внутри Claude, `dist/site-guest.html` не содержит закрытых записей.
 
 ## Свои данные
 
@@ -20,10 +20,14 @@ python3 src/build.py example/tree.ged example/config.json src/template.html font
 3. Круглые портреты: `python3 src/avatars.py private/avatars.json private/photos кадр.jpg`.
 4. Соберите сайт командой выше, подставив свои пути.
 
+## Архив
+
+Последние три параметра сборки необязательны: файл архива, папка со снимками и список уже загруженных снимков (имя снимка и его номер в хранилище страницы). В архиве лежат новые люди и связи, события, документы, снимки, запросы и вопросы, формат виден в `example/archive.json`. У сведений указан источник (`src`), предположения отмечены `v: 1`. Записи с `priv: 1` не попадают в `-guest.html`.
+
 Телефоны и адреса почты из GEDCOM в сайт не переносятся.
 
 Шрифт Onest распространяется по лицензии SIL OFL, её текст лежит рядом с ним.
 
 ## Сайт под паролем
 
-`node src/lock.js dist/family.html dist/index.html < private/password.txt` шифрует готовый сайт (AES-256-GCM). Пароль хранить только в `private/`.
+`node src/lock.js dist/family-guest.html dist/index.html < private/password.txt` шифрует готовый сайт (AES-256-GCM). Пароль хранить только в `private/`.

@@ -1,0 +1,78 @@
+{
+ "people": [
+  {
+   "id": "A1",
+   "first": "Фёкла Ильинична",
+   "last": "Примерова",
+   "maiden": "",
+   "sex": "F",
+   "birth": "ABT 1880",
+   "birthPlace": "д. Вымышленная",
+   "dead": true,
+   "death": "",
+   "deathPlace": "",
+   "note": "Вымышленный человек.",
+   "aka": "",
+   "src": "story",
+   "v": 1
+  }
+ ],
+ "families": [],
+ "fix": {},
+ "famfix": {},
+ "events": {
+  "A1": [
+   {
+    "title": "Переехала в город",
+    "date": "1910",
+    "text": "",
+    "src": "story",
+    "v": 1,
+    "place": "Примерск",
+    "photos": [],
+    "lost": 0
+   }
+  ]
+ },
+ "docs": [
+  {
+   "id": "story",
+   "kind": "story",
+   "title": "Рассказ о Фёкле",
+   "text": "Вымышленный рассказ для примера.",
+   "people": [
+    "A1"
+   ],
+   "date": "",
+   "place": "",
+   "trust": "рассказ родных",
+   "url": "",
+   "priv": 0,
+   "short": "Рассказ о Фёкле"
+  }
+ ],
+ "media": [],
+ "tasks": [
+  {
+   "id": "T1",
+   "title": "Метрическая книга 1880 года",
+   "where": "Архив Примерска",
+   "status": "new",
+   "note": "",
+   "people": [
+    "A1"
+   ],
+   "priv": 0
+  }
+ ],
+ "asks": [
+  {
+   "id": "Q1",
+   "people": [
+    "A1"
+   ],
+   "text": "Кем приходится Фёкла?"
+  }
+ ],
+ "face": {}
+}

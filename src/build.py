@@ -1,4 +1,6 @@
-"""Сборка сайта: python3 -I build.py древо.ged настройки.json шаблон.html папка_шрифтов папка_фото итог.html
+"""Сборка сайта: python3 -I build.py древо.ged настройки.json шаблон.html папка_шрифтов папка_фото итог.html [архив.json папка_снимков загруженные.json]
+Архив: новые люди и связи, документы, снимки, запросы. Формат показан в example/archive.json.
+Итог: файл целиком, рядом -claude.html (снимки лежат в хранилище страницы) и -guest.html (без закрытых записей).
 Фото из папки берутся по имени <первые 12 символов имени файла в ссылке>.<расширение>"""
 import sys,re,json,base64,os,glob
 ged,conf,tpl,fonts,photos,out=sys.argv[1:7]
@@ -59,15 +61,72 @@ drop=set(cfg.get('drop',[]))
 assert not any(drop&{f['h'],f['w'],*f['kids']} for f in fams.values()),'удаляемая запись связана с семьёй'
 people=[p for p in people if p['id'] not in drop]
 for p in people: p.update(cfg.get('fix',{}).get(p['id'],{}))
+arch={};imgs='';blob={}
+if len(sys.argv)>8:
+    arch=json.load(open(sys.argv[7],encoding='utf-8'));imgs=sys.argv[8]
+    if len(sys.argv)>9 and os.path.exists(sys.argv[9]): blob=json.load(open(sys.argv[9]))
 data=dict(title=cfg['title'],me=cfg['me'],ok=cfg.get('confirmed',[]),people=people,families=[dict(id='F%d'%i,**f) for i,f in enumerate(fams.values(),1)])
+def face(file,x,y,r):
+    import io
+    from PIL import Image
+    im=Image.open(f'{imgs}/{file}.jpg').convert('RGB');w=min(r*im.width,im.width/2,im.height/2);x=min(max(x*im.width,w),im.width-w);y=min(max(y*im.height,w),im.height-w)
+    b=io.BytesIO();im.crop(tuple(round(v) for v in (x-w,y-w,x+w,y+w))).resize((440,440),Image.LANCZOS).save(b,'JPEG',quality=84)
+    return 'data:image/jpeg;base64,'+base64.b64encode(b.getvalue()).decode()
+if arch:
+    from PIL import Image
+    by={p['id']:p for p in people};fam={f['id']:f for f in data['families']}
+    for i,v in arch.get('fix',{}).items(): by[i].update(v)
+    for i,v in arch.get('famfix',{}).items():
+        fam[i]['kids']+=v.pop('add',[]);assert not (v.get('w') and fam[i]['w']),i;fam[i].update(v)
+    for p in arch['people']:
+        assert p['id'] not in by,p['id'];p.update(src={'_':p.pop('src')},photo=None,places=[],events=[]);v=p.pop('v',0)
+        if v: p['guess']=1
+        people.append(p);by[p['id']]=p
+    data['families']+=arch['families']
+    for i,v in arch.get('events',{}).items(): by[i]['events']+=v
+    for i,(file,x,y,r) in arch.get('face',{}).items(): by[i].update(avatar=face(file,x,y,r),photoRef='M-'+file)
+    for m in arch['media']: m['w'],m['h']=Image.open(f"{imgs}/{m['file']}.jpg").size
+    docs={d['id'] for d in arch['docs']}
+    for f in data['families']:
+        for k in [f['h'],f['w'],*f['kids']]: assert not k or k in by,(f,k)
+    for x in arch['docs']+arch['media']+arch['tasks']+arch['asks']:
+        for k in x['people']+x.get('guess',[]): assert k in by,(x['id'],k)
+        assert not x.get('doc') or x['doc'] in docs,x
+    for p in people:
+        for d in [*p.get('src',{}).values(),*(e.get('src') for e in p['events'])]: assert not d or d in docs,(p['id'],d)
+for k in ('docs','media','tasks','asks'): data[k]=arch.get(k,[])
+def version(kind):
+    """kind: full, claude или guest. Строки с «§» и записи priv остаются только у владельца"""
+    d=json.loads(json.dumps(data));own=kind!='guest'
+    cut=lambda s:'\n'.join(l.lstrip('§') for l in s.split('\n') if own or not l.startswith('§'))
+    if not own:
+        for k in ('docs','media','tasks'): d[k]=[x for x in d[k] if not x.get('priv')]
+        d['asks']=[]
+        for x in d['docs']:
+            if 'drive.google.com' in x['url']: x['url']=''
+        left={x['id'] for x in d['docs']}
+        for p in d['people']:
+            if 'src' in p: p['src']={a:b for a,b in p['src'].items() if b in left}
+            for e in p['events']:
+                if e.get('src') and e['src'] not in left: e['src']=''
+    for p in d['people']:
+        p['note']=cut(p['note'])
+        for e in p['events']: e['text']=cut(e['text'])
+    for x in d['docs']: x['text']=cut(x['text'])
+    for m in d['media']:
+        f=m.pop('file')
+        if kind=='claude' and f in blob: m['blob']=blob[f]
+        else: m['src']='data:image/jpeg;base64,'+base64.b64encode(open(f'{imgs}/{f}.jpg','rb').read()).decode()
+    return json.dumps(d,ensure_ascii=False).replace('<','\\u003c')
 css=''
 for fam,d,ws in (('Onest','onest',(400,500,600)),):
     for w in ws:
         for s,rng in (('cyrillic','U+0400-045F,U+0490-0491,U+2116'),('latin','U+0000-00FF,U+2013-2014,U+2018-201E,U+2026')):
             b=open(f'{fonts}/{d}/files/{d}-{s}-{w}-normal.woff2','rb').read()
             css+="@font-face{font-family:'%s';font-weight:%d;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2');unicode-range:%s}\n"%(fam,w,base64.b64encode(b).decode(),rng)
-h=open(tpl,encoding='utf-8').read().replace('/*FONTS*/',css).replace('"DATA"',json.dumps(data,ensure_ascii=False).replace('<','\\u003c'))
+h=open(tpl,encoding='utf-8').read().replace('/*FONTS*/',css)
 CSP='''<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:">'''
-open(out,'w',encoding='utf-8').write(h.replace('<!--CSP-->',CSP))   # автономный файл
-open(out.replace('.html','-claude.html'),'w',encoding='utf-8').write(h.replace('<!--CSP-->',''))   # для показа внутри Claude
-print(len(people),'людей',len(data['families']),'семей; медиа внутри:',got,'не перенесено:',miss,'размер',len(h))
+for kind,end in (('full',''),('claude','-claude'),('guest','-guest')):
+    html=h.replace('<!--CSP-->','' if kind=='claude' else CSP).replace('"DATA"',version(kind))   # внутри Claude правила задаёт сама страница
+    path=out.replace('.html',end+'.html');open(path,'w',encoding='utf-8').write(html);print(path,round(len(html)/1e6,1),'МБ')
+print(len(people),'людей',len(data['families']),'семей; медиа внутри:',got,'не перенесено:',miss,'снимков в архиве:',len(data['media']))

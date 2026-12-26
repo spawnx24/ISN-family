@@ -1,4 +1,4 @@
-// Закрывает готовый сайт паролем: node src/lock.js dist/family.html dist/index.html < файл-с-паролем
+// Закрывает готовый сайт паролем: node src/lock.js dist/family-guest.html dist/index.html < файл-с-паролем
 // Внутри: gzip, затем AES-256-GCM, ключ из пароля через PBKDF2-SHA256. Без пароля в файле нет ни имён, ни фото.
 const fs = require('fs'), zlib = require('zlib'), crypto = require('crypto');
 const [src, out] = process.argv.slice(2);
