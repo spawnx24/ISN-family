@@ -3,7 +3,8 @@
 const fs = require('fs'), zlib = require('zlib'), crypto = require('crypto');
 const [src, out] = process.argv.slice(2);
 const password = fs.readFileSync(0, 'utf8').trim().normalize('NFC');
-if (!src || !out || password.length < 16) throw Error('Нужны два пути и пароль не короче 16 знаков на входе');
+if (!src || !out || !password) throw Error('Нужны два пути и пароль на входе');
+if (password.length < 16) console.warn('Короткий пароль: зашифрованный файл можно скачать и подобрать пароль перебором.');
 const html = fs.readFileSync(src, 'utf8').replace('<html lang="ru">', '<html lang="ru" class="guest">'); // родным только просмотр
 if (!html.includes('class="guest"')) throw Error('Не найден тег html');
 const ROUNDS = 1000000, salt = crypto.randomBytes(16), iv = crypto.randomBytes(12);
