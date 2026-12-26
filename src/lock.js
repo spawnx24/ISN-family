@@ -4,10 +4,12 @@ const fs = require('fs'), zlib = require('zlib'), crypto = require('crypto');
 const [src, out] = process.argv.slice(2);
 const password = fs.readFileSync(0, 'utf8').trim().normalize('NFC');
 if (!src || !out || password.length < 16) throw Error('Нужны два пути и пароль не короче 16 знаков на входе');
+const html = fs.readFileSync(src, 'utf8').replace('<html lang="ru">', '<html lang="ru" class="guest">'); // родным только просмотр
+if (!html.includes('class="guest"')) throw Error('Не найден тег html');
 const ROUNDS = 1000000, salt = crypto.randomBytes(16), iv = crypto.randomBytes(12);
 const key = crypto.pbkdf2Sync(password, salt, ROUNDS, 32, 'sha256');
 const c = crypto.createCipheriv('aes-256-gcm', key, iv);
-const body = Buffer.concat([salt, iv, c.update(zlib.gzipSync(fs.readFileSync(src))), c.final(), c.getAuthTag()]);
+const body = Buffer.concat([salt, iv, c.update(zlib.gzipSync(html)), c.final(), c.getAuthTag()]);
 fs.writeFileSync(out, `<!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
