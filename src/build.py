@@ -61,7 +61,7 @@ people=[p for p in people if p['id'] not in drop]
 for p in people: p.update(cfg.get('fix',{}).get(p['id'],{}))
 data=dict(title=cfg['title'],me=cfg['me'],ok=cfg.get('confirmed',[]),people=people,families=[dict(id='F%d'%i,**f) for i,f in enumerate(fams.values(),1)])
 css=''
-for fam,d,ws in (('Alegreya','alegreya',(500,700)),('Golos Text','golos-text',(400,500))):
+for fam,d,ws in (('Onest','onest',(400,500,600)),):
     for w in ws:
         for s,rng in (('cyrillic','U+0400-045F,U+0490-0491,U+2116'),('latin','U+0000-00FF,U+2013-2014,U+2018-201E,U+2026')):
             b=open(f'{fonts}/{d}/files/{d}-{s}-{w}-normal.woff2','rb').read()

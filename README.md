@@ -22,4 +22,4 @@ python3 src/build.py example/tree.ged example/config.json src/template.html font
 
 Телефоны и адреса почты из GEDCOM в сайт не переносятся.
 
-Шрифты Alegreya и Golos Text распространяются по лицензии SIL OFL, её текст лежит рядом с ними.
+Шрифт Onest распространяется по лицензии SIL OFL, её текст лежит рядом с ним.

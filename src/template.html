@@ -5,60 +5,62 @@
 <title>Сила рода</title><meta name="claude:search" content="Семейное древо: интерактивная схема поколений с карточками родственников, фотографиями, хроникой событий и поиском. Людей можно добавлять и править, сайт целиком скачивается одним файлом. Генеалогическое древо, родословная.">
 <style id="css">
 /*FONTS*/
-:root{color-scheme:light dark;--bg:light-dark(#e9eeec,#10201c);--card:light-dark(#fbfdfc,#1a2e29);--ink:light-dark(#17302b,#e4eeea);--mute:light-dark(#566d66,#9bb1a9);--line:light-dark(#9db3ab,#547067);--edge:light-dark(#cad6d1,#2e4740);--deep:light-dark(#1d4a40,#0b1714);--on:light-dark(#f1f7f4,#e4eeea);--red:light-dark(#a8293d,#f0808d);--m:light-dark(#d3e2ea,#2b4653);--f:light-dark(#efdcdc,#553a3e)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0d0f12);--card:light-dark(#fff,#171a1f);--ink:light-dark(#101318,#eef0f3);--mute:light-dark(#5f6772,#98a1ad);--line:light-dark(#a3abb6,#515a67);--edge:light-dark(#dfe2e7,#2a2f37);--hi:light-dark(#1f5bff,#7ba0ff);--on:light-dark(#fff,#0d0f12);--bad:light-dark(#c62828,#ff8a80);--m:light-dark(#e4e7ec,#20252c);--f:light-dark(#e4e7ec,#20252c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:400 16px/1.5 'Golos Text',sans-serif}
-button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-header{background:var(--deep);color:var(--on);display:flex;align-items:center;gap:8px 24px;padding:10px 20px;flex-wrap:wrap}
-h1{font:700 27px/1 Alegreya,serif;margin:0}
-nav{display:flex;gap:4px}nav button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 10px;color:inherit}
-nav [aria-current=page]{border-color:currentColor;font-weight:500}
-.find{margin-left:auto;position:relative;flex:0 1 270px}
-.find input{width:100%;background:#ffffff1c;border:1px solid #ffffff55;border-radius:6px;padding:7px 12px;color:inherit}.find input::placeholder{color:inherit;opacity:.75}
-#hits{position:absolute;z-index:9;right:0;left:0;top:calc(100% + 6px);background:var(--card);color:var(--ink);border:1px solid var(--edge);border-radius:6px;max-height:50vh;overflow:auto}
-#hits button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 12px}#hits button:hover{background:var(--bg)}#hits p{margin:8px 12px}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:400 16px/1.5 Onest,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}b{font-weight:600}
+:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+header{display:flex;align-items:center;gap:6px 28px;padding:10px 20px;flex-wrap:wrap;border-bottom:1px solid var(--edge)}
+h1{font:600 18px/1 Onest,sans-serif;margin:0;letter-spacing:-.01em}
+nav{display:flex;gap:4px}nav button{background:none;border:0;padding:8px 10px;color:var(--mute)}nav button:hover,nav [aria-current=page]{color:var(--ink)}nav [aria-current=page]{font-weight:500}
+.find{margin-left:auto;position:relative;flex:0 1 260px}
+.find input{width:100%;background:var(--m);border:0;border-radius:8px;padding:8px 12px}.find input::placeholder{color:var(--mute);opacity:1}
+#hits{position:absolute;z-index:9;right:0;left:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--edge);border-radius:8px;max-height:50vh;overflow:auto}
+#hits button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 12px}#hits button:hover{background:var(--m)}#hits p{margin:8px 12px}
 main{flex:1;min-height:0;position:relative;display:flex}
 section{flex:1;min-width:0;overflow:auto}
-.page{max-width:860px;margin:0 auto;padding:32px 20px 80px}
-h2{font:700 34px/1.15 Alegreya,serif;margin:0 0 8px;text-wrap:balance}.lead{color:var(--mute);margin:0 0 24px;max-width:62ch}
+.page{max-width:1080px;margin:0 auto;padding:36px 20px 80px}
+h2{font:600 32px/1.15 Onest,sans-serif;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}.lead{color:var(--mute);margin:0 0 28px;max-width:62ch}
 #tree{overflow:hidden;touch-action:none;cursor:grab;position:relative}#tree.drag{cursor:grabbing}
 #world{position:absolute;left:0;top:0;transform-origin:0 0}#world svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
-#world path{fill:none;stroke:var(--line);stroke-width:2}#world path.div{stroke-dasharray:5 5}#world path.hot{stroke:var(--red);stroke-width:3.5}
-.p{position:absolute;width:150px;height:148px;background:var(--card);border:1px solid var(--edge);border-radius:8px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;user-select:none}
-.p.hot{border:2px solid var(--red);padding:7px 5px}.p.sel{box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 35%,transparent)}
-.p b{font:700 16.5px/1.1 Alegreya,serif;margin-top:5px}.p small{font-size:12px;line-height:1.3;color:var(--mute);margin-top:auto}
-.face{flex:none;width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--m);display:grid;place-items:center;font:700 21px/1 Alegreya,serif}.face.F{background:var(--f)}
+#world path{fill:none;stroke:var(--line);stroke-width:1.25;vector-effect:non-scaling-stroke}#world path.div{stroke-dasharray:3 4}#world path.hot{stroke:var(--hi);stroke-width:2}#world path.dot{stroke-width:6;stroke-linecap:round}#world path.dot.hot{stroke-width:7}
+.p{position:absolute;width:176px;height:246px;background:none;border:0;padding:0;text-align:left;display:block;user-select:none}
+.p .face{width:176px;height:176px;border-radius:6px;font-size:52px}.p.hot .face{box-shadow:0 0 0 2px var(--hi)}.p.sel .face,.p.from .face{box-shadow:0 0 0 6px var(--hi)}.p:hover .face{box-shadow:0 0 0 4px var(--hi)}
+.p b{display:block;font-size:14px;line-height:1.2;margin-top:8px}.p small{display:block;font-size:13px;line-height:1.3;color:var(--mute)}
+.p em{display:none;font:500 31px/1.1 Onest,sans-serif;letter-spacing:-.03em;margin-top:9px;white-space:nowrap}.far .p b,.far .p small{display:none}.far .p em{display:block}.far .p.hot .face{box-shadow:0 0 0 6px var(--hi)}.far .p.sel .face{box-shadow:0 0 0 12px var(--hi)}
+.face{flex:none;width:56px;height:56px;border-radius:6px;object-fit:cover;object-position:50% 25%;background:var(--m);color:var(--mute);display:grid;place-items:center;font:400 21px/1 Onest,sans-serif}
 .zoom{position:absolute;left:16px;bottom:16px;display:flex;gap:6px;flex-wrap:wrap}
-.btn{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 13px}.btn:hover{border-color:var(--ink)}.btn.go{background:var(--deep);color:var(--on);border-color:var(--line)}
-aside{width:390px;overflow:auto;background:var(--card);border-left:1px solid var(--edge);padding:20px 22px 60px;position:relative}
-aside .face.big{width:112px;height:112px;font-size:42px}video.big{width:100%;border-radius:8px}.ph{display:block;padding:0;border:0;background:none;max-width:calc(100% - 56px)}.ph img{display:block;max-width:100%;max-height:340px;border-radius:8px}video.big{max-height:420px;width:auto;max-width:calc(100% - 56px)}aside h2{font-size:28px;margin-top:12px}
-aside h3{font:700 19px/1.2 Alegreya,serif;margin:24px 0 6px}aside p{margin:4px 0;overflow-wrap:anywhere}
-.x{position:absolute;right:14px;top:14px}.rel{color:var(--red);font-weight:500}.mute{color:var(--mute)}
-.lnk{background:none;border:0;padding:3px 0;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.lnk:hover{text-decoration-color:currentColor}
-.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;margin-top:8px}.pics button{padding:0;border:0;background:none}.pics img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;display:block}
+.btn{background:var(--card);border:1px solid var(--edge);border-radius:8px;padding:7px 13px}.btn:hover{border-color:var(--ink)}.btn.go,.zoom [aria-pressed=true]{background:var(--hi);color:var(--on);border-color:var(--hi)}
+aside{width:420px;overflow:auto;background:var(--card);border-left:1px solid var(--edge);padding:20px 24px 60px;position:relative}
+aside .face.big{width:176px;height:176px;font-size:56px}.ph{display:block;padding:0;border:0;background:none;width:calc(100% + 48px);margin:-20px -24px 0}.ph img{display:block;width:100%;height:460px;object-fit:cover;object-position:50% 25%}video.big{display:block;width:calc(100% + 48px);margin:-20px -24px 0;max-height:600px;background:#000}aside h2{font-size:27px;margin-top:18px}
+aside h3{font:500 14px/1.3 Onest,sans-serif;color:var(--mute);margin:24px 0 4px}aside p{margin:4px 0;overflow-wrap:anywhere}
+.x{position:absolute;right:14px;top:14px;z-index:1}.rel{color:var(--hi);font-weight:500}.mute{color:var(--mute)}
+.lnk{background:none;border:0;padding:3px 0;text-align:left}.lnk:hover{color:var(--hi)}.iss .lnk,.yr .lnk,.link .lnk{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px;margin-top:8px}.pics button{padding:0;border:0;background:none}.pics img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 25%;border-radius:4px;display:block}
+.yr .pics{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin-bottom:10px}
 p b,.link b{font-weight:500}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-form label{display:block;margin-top:12px;font-size:14px;color:var(--mute)}form input:not([type=checkbox]),form select,form textarea{display:block;width:100%;margin-top:3px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
-.err{color:var(--red)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+form label{display:block;margin-top:12px;font-size:14px;color:var(--mute)}form input:not([type=checkbox]),form select,form textarea{display:block;width:100%;margin-top:4px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:8px;padding:8px 10px;font-size:16px}
+.err{color:var(--bad)}
 .link{border-top:1px solid var(--edge);padding:10px 0}.link>div{display:flex;gap:10px;justify-content:space-between;align-items:baseline}.link label{margin-top:6px}form p.mute{font-size:14px}
-.kin{border-top:1px solid var(--edge);margin-top:12px;padding-top:10px}.kin+.kin{margin-top:10px}.kin summary{font:700 19px/1.2 Alegreya,serif;cursor:pointer}.kin summary span{font:400 14px 'Golos Text',sans-serif}.kin div{padding:2px 0}
-.chk{display:flex!important;gap:10px;align-items:flex-start;color:var(--ink)!important;font-size:16px!important}.chk input{flex:none;width:20px;height:20px;margin:2px 0 0}
-#tip{position:absolute;left:16px;right:16px;top:14px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--card);border:2px solid var(--red);border-radius:8px;padding:9px 14px;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;z-index:2}
-#kindbar{position:absolute;left:16px;top:14px;display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 32px)}#kindbar select{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 10px;max-width:min(360px,70vw)}#who{font:700 18px Alegreya,serif}
-#save .btn{color:var(--ink)}.sec{cursor:pointer}.sec path{fill:var(--m)!important;stroke:var(--bg)!important;stroke-width:3!important}.sec.F path{fill:var(--f)!important}.sec.none{cursor:default}.sec.none path{fill:var(--card)!important}.sec text{fill:var(--ink);text-anchor:middle;font:700 15px Alegreya,serif}.sec.none text{fill:var(--mute)}.sec .yr_{font:400 12px 'Golos Text',sans-serif}.sec.c text{font-size:18px}.sec:hover path,.sec.sel path{stroke:var(--red)!important}.sec:focus-visible{outline:none}.sec:focus-visible path{stroke:var(--ink)!important}
+.kin{border-top:1px solid var(--edge);margin-top:12px;padding-top:11px}.kin+.kin{margin-top:11px}.kin summary{font-weight:500;cursor:pointer}.kin summary span{font-weight:400}.kin div{padding:2px 0}
+.chk{display:flex!important;gap:10px;align-items:flex-start;color:var(--ink)!important;font-size:16px!important}.chk input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--hi)}
+#tip{position:absolute;left:16px;right:16px;top:14px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--card);border:1px solid var(--hi);border-radius:8px;padding:9px 14px;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;z-index:2}
+#kindbar{position:absolute;left:16px;top:14px;z-index:1;display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 32px)}#kindbar label{font-size:0}#kindbar select{font-size:16px;background:var(--card);border:1px solid var(--edge);border-radius:8px;padding:7px 10px;max-width:min(360px,80vw)}#who{font-weight:500;background:var(--bg);border-radius:6px;padding:2px 6px}#who:empty{display:none}
+#save .btn{color:var(--ink)}.sec{cursor:pointer}#world .sec path{fill:var(--m);stroke:var(--bg);stroke-width:2}#world .sec.none path{fill:none;stroke:var(--edge);stroke-width:1}.sec.none{cursor:default}.sec text{fill:var(--ink);text-anchor:middle;font:500 14px Onest,sans-serif}.sec.none text{fill:var(--mute)}.sec .yr_{font-weight:400;font-size:12px}.sec.c text{font-size:17px}#world .sec.c path,#world .sec.sel path{fill:var(--hi)}.sec.c text,.sec.sel text{fill:var(--on)}#world .sec:not(.none):hover path{stroke:var(--hi)}.sec:focus-visible{outline:none}#world .sec:focus-visible path{stroke:var(--ink)}
 #world svg.fan{pointer-events:auto;user-select:none}
-.linking .p{cursor:crosshair}.p.from{box-shadow:0 0 0 5px var(--red)}#world path.hit{pointer-events:stroke;stroke:transparent;stroke-width:20;cursor:pointer}#world path.hit:hover{stroke:color-mix(in srgb,var(--red) 25%,transparent)}#world path.pull{stroke:var(--red);stroke-width:4}
-.zoom [aria-pressed=true]{background:var(--red);color:var(--card);border-color:var(--red)}#loose{position:absolute;font:700 24px Alegreya,serif;white-space:nowrap}
-#lk{background:var(--card);color:var(--ink);border-radius:10px;padding:20px 22px;width:min(430px,94vw)}#lk h2{font-size:25px}#lk .opt{display:block;width:100%;text-align:left;margin-top:8px;padding:10px 14px}#lk .opt small{display:block;color:var(--mute)}
-.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 20px}.list button{display:flex;gap:12px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--edge);padding:9px 0}.list .face{width:44px;height:44px;font-size:17px}.list b{font:700 18px/1.15 Alegreya,serif;display:block}.list small{color:var(--mute)}
-.yr{display:grid;grid-template-columns:78px 1fr;gap:16px;border-top:1px solid var(--edge);padding:12px 0}.yr>b{font:700 25px/1.1 Alegreya,serif}.yr p{margin:0 0 6px}
+.linking .p{cursor:crosshair}#world path.hit{pointer-events:stroke;stroke:transparent;stroke-width:18;stroke-dasharray:none;cursor:pointer}#world path.hit:hover{stroke:color-mix(in srgb,var(--hi) 30%,transparent)}#world path.pull{stroke:var(--hi);stroke-width:3}
+#loose{position:absolute;font:500 24px Onest,sans-serif;white-space:nowrap}
+#lk{background:var(--card);color:var(--ink);border-radius:12px;padding:22px 24px;width:min(430px,94vw)}#lk h2{font-size:23px}#lk .opt{display:block;width:100%;text-align:left;margin-top:8px;padding:10px 14px}#lk .opt small{display:block;color:var(--mute)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:28px 16px}.list button{text-align:left;background:none;border:0;padding:0;align-self:start}.list .face{width:100%;height:auto;aspect-ratio:1;font-size:48px}.list button:hover .face{box-shadow:0 0 0 2px var(--hi)}.list b{font-weight:500;display:block;line-height:1.25;margin-top:9px}.list small{color:var(--mute);font-size:14px}
+.list.mini{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 20px}.mini button{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--edge)}.mini .face{width:44px;font-size:16px}.mini b{margin:0;font-weight:400}
+.yr{display:grid;grid-template-columns:110px 1fr;gap:16px;border-top:1px solid var(--edge);padding:16px 0}.yr>b{font:500 30px/1.05 Onest,sans-serif;letter-spacing:-.02em}.yr p{margin:0 0 6px}
 .iss{border-top:1px solid var(--edge);padding:12px 0}.iss p{margin:0}
-#save{position:absolute;right:16px;bottom:16px;z-index:5;background:var(--deep);color:var(--on);border:1px solid var(--line);border-radius:8px;padding:10px 14px;display:flex;gap:12px;align-items:center}
+#save{position:absolute;right:16px;bottom:16px;z-index:5;background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 14px;display:flex;gap:12px;align-items:center}
 dialog{border:0;background:transparent;max-width:96vw;max-height:96vh;padding:0}dialog::backdrop{background:#000c}dialog img{max-width:96vw;max-height:94vh;display:block}
-@media(max-width:760px){#kindbar label{font-size:0}#kindbar label select{font-size:16px}.zoom .btn{padding:7px 10px}header{padding:8px 12px}h1{font-size:23px}nav{order:3;width:100%;justify-content:space-between}nav button{padding:6px 4px;font-size:15px}.find{flex:1}
-aside{position:absolute;inset:auto 0 0 0;width:auto;max-height:68%;border-left:0;border-top:1px solid var(--line);z-index:4}#save{left:12px;right:12px;z-index:6}.yr{grid-template-columns:58px 1fr}}
+@media(max-width:760px){.zoom .btn{padding:7px 10px}header{padding:10px 12px 4px}nav{order:3;width:100%;justify-content:space-between}nav button{padding:8px 4px;font-size:15px}.find{flex:1}
+.list:not(.mini){grid-template-columns:1fr 1fr;gap:22px 12px}aside{position:absolute;inset:auto 0 0 0;width:auto;max-height:72%;border-left:0;border-top:1px solid var(--edge);z-index:4}.ph img{height:340px}#save{left:12px;right:12px;z-index:6}.yr{grid-template-columns:70px 1fr}.yr>b{font-size:24px}}
 </style></head><body>
 <header><h1 id="ttl"></h1><nav aria-label="Разделы"><button data-v="tree">Древо</button><button data-v="people">Люди</button><button data-v="time">Хроника</button><button data-v="check">Уточнить</button></nav>
 <div class="find"><input id="q" type="search" placeholder="Найти человека" aria-label="Найти человека" autocomplete="off"><div id="hits" hidden></div></div></header>
@@ -121,7 +123,7 @@ function kin(p){const near=new Set([p,...p.par,...p.sp.map(s=>s.p),...p.ch,...si
  for(const[x,v]of rels(p)){if(near.has(x))continue;let i=5;if(blood(p,x)){const B=up(x);let a=0,b=0,m=99;for(const[c,n]of A)if(B.has(c)&&n+B.get(c)<m){a=n;b=B.get(c);m=a+b}i=!b?0:!a?1:a>b?2:a==b?3:4}G[i][1].push([x,v.t])}
  return G.filter(x=>x[1].length)}
 // Раскладка древа: поколения по слоям, супруги рядом
-let W=150,H=148,G=26;
+let W=176,H=246,G=28;
 // only: кого показывать (по умолчанию всех); how: '' сверху вниз, 'up' корнями вниз, 'side' слева направо
 function chart(only,how=''){const W0=W,H0=H;return((W,H)=>{const N=new Map(),all=only?D.people.filter(p=>only.has(p)):D.people,ok=p=>!only||only.has(p);
  for(const p of all)N.set(p,{par:p.par.filter(ok),ch:p.ch.filter(ok),sp:p.sp.filter(s=>ok(s.p))});
@@ -145,11 +147,11 @@ function chart(only,how=''){const W0=W,H0=H;return((W,H)=>{const N=new Map(),all
  keep.forEach((l,i)=>{layers[i].splice(0,1e9,...l.map(([c,m])=>(c.m=m,c)))});cost();place(120);
  // линии
  const lines=[],Y=[];let y=0;layers.forEach((l,i)=>{Y[i]=y;const here=fams.filter(f=>cl.get(get(f.h)||get(f.w)).gen==i);let far=0;const jobs=[];
-  for(const f of here){const h=get(f.h),w=get(f.w);let sy=y+H;const x=drop(f);if(h&&w){const a=px(h),b=px(w);if(Math.abs(a-b)<W+G+1){sy=y+H/2;lines.push({f,t:'m',d:`M${Math.min(a,b)+W/2} ${sy}H${Math.max(a,b)-W/2}`})}else{far++;sy=y+H+8+far*9;const s=far*7;const lo=Math.min(a,b),hi=Math.max(a,b);lines.push({f,t:'m',d:`M${lo+s} ${y+H}V${sy}H${hi-s}V${y+H}`})}}
+  for(const f of here){const h=get(f.h),w=get(f.w);let sy=y+H;const x=drop(f);if(h&&w){const a=px(h),b=px(w);if(Math.abs(a-b)<W+G+1){sy=y+H/2;lines.push({f,t:'m',dot:f.kids.length&&`M${x} ${sy}h.01`,d:`M${Math.min(a,b)+W/2} ${sy}H${Math.max(a,b)-W/2}`})}else{far++;sy=y+H+8+far*9;const s=far*7;const lo=Math.min(a,b),hi=Math.max(a,b);lines.push({f,t:'m',dot:f.kids.length&&`M${x} ${sy}h.01`,d:`M${lo+s} ${y+H}V${sy}H${hi-s}V${y+H}`})}}
    if(f.kids.length){const xs=f.kids.map(k=>px(get(k)));jobs.push({f,x,sy,lo:Math.min(x,...xs),hi:Math.max(x,...xs)})}}
   const lv=[];jobs.sort((a,b)=>a.lo-b.lo);for(const j of jobs){let k=0;while(lv[k]!==undefined&&lv[k]>j.lo-12)k++;lv[k]=j.hi;j.k=k}
   const base=y+H+26+far*9;for(const j of jobs)for(const k of j.f.kids)lines.push({f:j.f,k,d:[j,k],by:base+j.k*13});
-  const ny=base+Math.max(0,lv.length-1)*13+30;for(const o of lines)if(o.k&&Array.isArray(o.d)){const j=o.d[0];o.d=`M${j.x} ${j.sy}V${o.by}H${px(get(o.k))}V${ny}`}y=ny});
+  const ny=base+Math.max(0,lv.length-1)*13+30;for(const o of lines)if(o.k&&Array.isArray(o.d)){const j=o.d[0];const x=px(get(o.k)),dx=x-j.x,s=Math.sign(dx),q=Math.min(10,Math.abs(dx)/2,o.by-j.sy,ny-o.by);o.d=Math.abs(dx)<2?`M${j.x} ${j.sy}V${ny}`:`M${j.x} ${j.sy}V${o.by-q}Q${j.x} ${o.by} ${j.x+s*q} ${o.by}H${x-s*q}Q${x} ${o.by} ${x} ${o.by+q}V${ny}`}y=ny});
  const loose=only?[]:D.people.filter(p=>!inn.has(p)),pos=new Map(main.map(p=>[p,{x:px(p)-W/2,y:Y[cl.get(p).gen]}]));const mx=Math.min(...[...pos.values()].map(o=>o.x));for(const o of pos.values())o.x-=mx;
  let w=Math.max(...[...pos.values()].map(o=>o.x))+W,h=y-56,tf=`translate(${-mx} 0)`;
  if(how=='up'){for(const o of pos.values())o.y=h-o.y-H;tf=`matrix(1 0 0 -1 ${-mx} ${h})`}
@@ -174,8 +176,8 @@ function bar(){$('#kind').value=kind;$('#who').textContent=/all|roots/.test(kind
 let mode=false,from=null;
 function draw(){if(L.svg){$('#world').innerHTML=`<svg class="fan" width="${L.w}" height="${L.h}">${L.svg}</svg>`;$(`#world [data-id="${sel}"]`)?.classList.add('sel');return}const t=get(sel)||get(/all|roots/.test(kind)?D.me:root),hot=new Set(t?up(t).keys():[]);if(t){const q=[t];for(const p of q)for(const c of p.ch)if(!hot.has(c)){hot.add(c);q.push(c)}}
  const isHot=l=>l.k?hot.has(get(l.k))&&[l.f.h,l.f.w].some(i=>hot.has(get(i))):hot.has(get(l.f.h))&&hot.has(get(l.f.w));
- $('#world').innerHTML=`<svg width="1" height="1"><g transform="${L.tf}">${[...L.lines].sort((a,b)=>isHot(a)-isHot(b)).map(l=>`<path data-k="${l.k||''}" class="${l.t&&l.f.div?'div ':''}${isHot(l)?'hot':''}" d="${l.d}"/>`).join('')}${mode?L.lines.map((l,i)=>`<path class="hit" data-line="${i}" d="${l.d}"/>`).join(''):''}</g><path class="pull"/></svg>${L.loose.length?`<div id="loose" style="top:${L.ly}px">Пока без связи с древом</div>`:''}`+[...L.pos].map(([p,o])=>`<button class="p ${hot.has(p)?'hot':''} ${p.id==sel?'sel':''} ${mode&&p.id==from?'from':''}" data-id="${p.id}" style="left:${o.x}px;top:${o.y}px">${face(p)}<b>${esc(full(p))}</b><small>${life(p)}</small></button>`).join('')}
-let V={x:0,y:0,s:1};const T=$('#tree'),ap=()=>$('#world').style.transform=`translate(${V.x}px,${V.y}px) scale(${V.s})`;
+ $('#world').innerHTML=`<svg width="1" height="1"><g transform="${L.tf}">${[...L.lines].sort((a,b)=>isHot(a)-isHot(b)).map(l=>`<path data-k="${l.k||''}" class="${l.t&&l.f.div?'div ':''}${isHot(l)?'hot':''}" d="${l.d}"/>${l.dot?`<path class="dot ${isHot(l)?'hot':''}" d="${l.dot}"/>`:''}`).join('')}${mode?L.lines.map((l,i)=>`<path class="hit" data-line="${i}" d="${l.d}"/>`).join(''):''}</g><path class="pull"/></svg>${L.loose.length?`<div id="loose" style="top:${L.ly}px">Пока без связи с древом</div>`:''}`+[...L.pos].map(([p,o])=>`<button class="p ${hot.has(p)?'hot':''} ${p.id==sel?'sel':''} ${mode&&p.id==from?'from':''}" data-id="${p.id}" style="left:${o.x}px;top:${o.y}px">${face(p)}<b>${esc(full(p))}</b><small>${p.dead?life(p):year(p.birth)||''}</small><em aria-hidden="true">${esc(p.first.split(' ')[0])}</em></button>`).join('')}
+let V={x:0,y:0,s:1};const T=$('#tree'),ap=()=>{$('#world').style.transform=`translate(${V.x}px,${V.y}px) scale(${V.s})`,T.classList.toggle('far',V.s<.5)};
 function zoom(k,cx=T.clientWidth/2,cy=T.clientHeight/2){const s=Math.min(2.5,Math.max(.12,V.s*k));V.x=cx-(cx-V.x)*s/V.s;V.y=cy-(cy-V.y)*s/V.s;V.s=s;ap()}
 function fit(){const top=$('#kindbar').offsetHeight+28,bot=$('.zoom').offsetHeight+30,h=T.clientHeight-top-bot;V.s=Math.min(1,(T.clientWidth-40)/L.w,h/L.h);V.x=(T.clientWidth-L.w*V.s)/2;V.y=top+Math.max(0,(h-L.h*V.s)/2);ap()}
 function center(id,s=V.s){const o=L.pos.get(get(id));if(!o)return;V.s=s;const h=innerWidth<761&&!$('#side').hidden?T.clientHeight*.32:T.clientHeight;V.x=T.clientWidth/2-(o.x+W/2)*s;V.y=h/2-(o.y+H/2)*s;ap()}
@@ -293,7 +295,7 @@ function show(v){view=v;document.querySelectorAll('nav button').forEach(b=>b.dat
  if(v=='time'){const ev=[],seen=new Map();for(const p of D.people){if(year(p.birth))ev.push([p.birth,`<p>${g(p,'Родился','Родилась')} ${lk(p)}${/^\d/.test(p.birth)&&p.birth.length>4?`<span class="mute">, ${fmt(p.birth)}</span>`:''}</p>`]);if(year(p.death))ev.push([p.death,`<p>${g(p,'Умер','Умерла')} ${lk(p)}<span class="mute">, ${fmt(p.death)}</span></p>`]);for(const e of p.events){const k=e.title+e.date;if(seen.has(k))seen.get(k).push(p);else{const w=[p];seen.set(k,w);ev.push([e.date,()=>evs(e)+`<p>${w.map(lk).join(', ')}</p>`])}}}
   const key=d=>{const m=d.replace(/^\D* (?=\d|[A-Z]{3})/,'').match(/(?:(\d+) )?(?:([A-Z]{3}) )?(\d{4})/);return m?m[3]*400+(MON.indexOf(m[2])+1)*32+(+m[1]||0):0},Yr={};ev.sort((a,b)=>key(a[0])-key(b[0])).forEach(e=>(Yr[year(e[0])]??=[]).push(e[1]));
   E.innerHTML=`<h2>Хроника</h2><p class="lead">Всё, у чего в древе есть дата. Чем больше дат вы восстановите, тем полнее она станет.</p>${Object.entries(Yr).map(([y,a])=>`<div class="yr"><b>${+y||'Без даты'}</b><div>${a.map(h=>typeof h=='string'?h:h()).join('')}</div></div>`).join('')}`}
- if(v=='check'){const I=checks(),nb=D.people.filter(p=>!p.birth);E.innerHTML=`<h2>Уточнить</h2><p class="lead">Сайт сам сверяет даты, имена и связи. Исправленное исчезает из списка.</p>${I.map(([ps,t])=>`<div class="iss"><p>${ps.map(lk).join(', ')}</p><p>${t}</p></div>`).join('')||'<p>Противоречий не найдено.</p>'}<h2 style="margin-top:40px">Нет даты рождения: ${nb.length}</h2><p class="lead">Начните со старших: их даты труднее всего восстановить потом.</p><div class="list">${nb.map(p=>`<button data-id="${p.id}">${face(p)}<b>${esc(full(p))}</b></button>`).join('')}</div>
+ if(v=='check'){const I=checks(),nb=D.people.filter(p=>!p.birth);E.innerHTML=`<h2>Уточнить</h2><p class="lead">Сайт сам сверяет даты, имена и связи. Исправленное исчезает из списка.</p>${I.map(([ps,t])=>`<div class="iss"><p>${ps.map(lk).join(', ')}</p><p>${t}</p></div>`).join('')||'<p>Противоречий не найдено.</p>'}<h2 style="margin-top:40px">Нет даты рождения: ${nb.length}</h2><p class="lead">Начните со старших: их даты труднее всего восстановить потом.</p><div class="list mini">${nb.map(p=>`<button data-id="${p.id}">${face(p)}<b>${esc(full(p))}</b></button>`).join('')}</div>
  <h2 style="margin-top:40px">Копия данных</h2><p class="lead">Сайт целиком это один файл с древом и фотографиями, он работает без интернета. GEDCOM открывают все программы для родословных. Фотографии в него не входят, они хранятся внутри сайта.</p><div class="row"><button class="btn go" id="dl2">Скачать сайт целиком</button><button class="btn" id="ged">Скачать GEDCOM</button></div>`}
  $('#pg').scrollTop=0}
 function near(a,b){if(a==b||Math.abs(a.length-b.length)>1||a.length<4)return false;let i=0,j=1;while(a[i]&&a[i]==b[i])i++;while(j<=Math.min(a.length,b.length)-i&&a.at(-j)==b.at(-j))j++;return Math.max(a.length,b.length)-i-j+1<=1}
