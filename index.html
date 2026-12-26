@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'self'; form-action 'none'">
+<title>Вход</title><style>
+:root{color-scheme:light dark;--bg:#f4f5f7;--fg:#101216;--in:#fff;--ln:#c3c8d0}@media(prefers-color-scheme:dark){:root{--bg:#0b0c0f;--fg:#f2f3f5;--in:#15171c;--ln:#3a3f49}}
+body{margin:0;min-height:100vh;display:grid;place-items:center;font:17px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+form{width:min(320px,calc(100vw - 40px));display:grid;gap:12px}label{font-weight:600}.show{font-weight:400;display:flex;gap:8px;align-items:center}.show input{width:20px;height:20px;margin:0}
+#pw,button{font:inherit;padding:12px 14px;border-radius:8px;box-sizing:border-box;width:100%}
+#pw{border:1px solid var(--ln);background:var(--in);color:inherit}button{border:0;background:#1f5bff;color:#fff;font-weight:600;cursor:pointer}button:disabled{opacity:.6}p{margin:0;min-height:2.8em}
+</style></head><body><form><label for="pw">Пароль</label><input id="pw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+<label class="show"><input type="checkbox" id="eye">Показать пароль</label><button>Открыть</button><p role="status"></p><noscript>Чтобы открыть древо, включите JavaScript в браузере.</noscript></form>
+<script>
+(() => { // отдельная область имён, чтобы не пересечься со скриптом древа
+const pause = ms => new Promise(r => setTimeout(r, ms));
+const load = async (url, opt) => { // связь на телефоне рвётся: пробуем до пяти раз
+  for (let i = 1; ; i++) {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 60000);
+    try {
+      const r = await fetch(url, { ...opt, signal: stop.signal });
+      if (!r.ok) throw Error(r.status);
+      return await r.arrayBuffer();
+    } catch (err) { if (i == 5) throw Object.assign(Error('Нет связи'), { name: 'Net' }); } finally { clearTimeout(timer); }
+    await pause(700 * i);
+  }
+};
+const start = async () => {
+  const m = JSON.parse(new TextDecoder().decode(await load('site.json?' + Date.now(), { cache: 'no-store' })));
+  return { salt: Uint8Array.from(atob(m.salt), c => c.charCodeAt(0)), body: await load(m.main) };
+};
+let ready = start(); ready.catch(() => {}); // качаем заранее, пока вводят пароль
+document.getElementById('eye').onchange = e => { document.getElementById('pw').type = e.target.checked ? 'text' : 'password'; };
+document.querySelector('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const say = document.querySelector('p'), btn = document.querySelector('button'), input = document.getElementById('pw');
+  btn.disabled = true; say.textContent = 'Загружаю древо…';
+  const slow = setTimeout(() => { say.textContent = 'Связь медленная, продолжаю загружать…'; }, 8000);
+  try {
+    const { salt, body } = await ready;
+    clearTimeout(slow); say.textContent = 'Открываю…';
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(input.value.trim().normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 1000000 }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const open = b => crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b, 0, 12) }, key, new Uint8Array(b, 12));
+    const { html, files } = JSON.parse(await new Response(new Blob([await open(body)]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+    document.open(); document.write(html); document.close();
+    pictures(files, open);
+  } catch (err) {
+    clearTimeout(slow); btn.disabled = false;
+    if (err.name === 'Net') { ready = start(); ready.catch(() => {}); }
+    else input.select();
+    say.textContent = err.name === 'OperationError' ? 'Пароль не подошёл. Проверьте большие буквы и знаки.' : err.name === 'Net' ? 'Нет связи с сайтом. Проверьте интернет и нажмите ещё раз.' : 'Не удалось открыть. Обновите браузер и попробуйте ещё раз.';
+  }
+});
+// Подставляет расшифрованные снимки вместо меток, в том числе в то, что нарисуют позже
+function pictures(files, open) {
+  const urls = [], mark = /^data:[^,;]+,m(\d+)$/, tags = 'img[src^="data:"],video[src^="data:"]';
+  const fix = el => { const m = mark.exec(el.getAttribute('src') || ''); if (!m) return; if (urls[m[1]]) { el.style.visibility = ''; el.src = urls[m[1]]; } else { el.style.visibility = 'hidden'; want(+m[1]); } };
+  const scan = n => { if (n.nodeType != 1) return; if (n.matches(tags)) fix(n); n.querySelectorAll(tags).forEach(fix); };
+  const queue = files.map((_, i) => i);
+  const want = i => { const k = queue.indexOf(i); if (k > 0) { queue.splice(k, 1); queue.unshift(i); } }; // видимое вперёд
+  new MutationObserver(list => { for (const m of list) m.type == 'attributes' ? fix(m.target) : m.addedNodes.forEach(scan); })
+    .observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+  scan(document.documentElement);
+  const work = async () => {
+    while (queue.length) {
+      const i = queue.shift(), [name, type] = files[i];
+      try {
+        urls[i] = URL.createObjectURL(new Blob([await open(await load(name))], { type }));
+        document.querySelectorAll('[src="data:' + type + ',m' + i + '"]').forEach(fix);
+      } catch (err) { console.warn('Снимок не загрузился', err.message); }
+    }
+  };
+  for (let n = 0; n < 4; n++) work();
+}
+})();
+</script></body></html>
