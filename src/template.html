@@ -38,10 +38,11 @@ aside h3{font:700 19px/1.2 Alegreya,serif;margin:24px 0 6px}aside p{margin:4px 0
 .x{position:absolute;right:14px;top:14px}.rel{color:var(--red);font-weight:500}.mute{color:var(--mute)}
 .lnk{background:none;border:0;padding:3px 0;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.lnk:hover{text-decoration-color:currentColor}
 .pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;margin-top:8px}.pics button{padding:0;border:0;background:none}.pics img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;display:block}
-p b{font-weight:500}
+p b,.link b{font-weight:500}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 form label{display:block;margin-top:12px;font-size:14px;color:var(--mute)}form input:not([type=checkbox]),form select,form textarea{display:block;width:100%;margin-top:3px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
 .err{color:var(--red)}
+.link{border-top:1px solid var(--edge);padding:10px 0}.link>div{display:flex;gap:10px;justify-content:space-between;align-items:baseline}.link label{margin-top:6px}form p.mute{font-size:14px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 20px}.list button{display:flex;gap:12px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--edge);padding:9px 0}.list .face{width:44px;height:44px;font-size:17px}.list b{font:700 18px/1.15 Alegreya,serif;display:block}.list small{color:var(--mute)}
 .yr{display:grid;grid-template-columns:78px 1fr;gap:16px;border-top:1px solid var(--edge);padding:12px 0}.yr>b{font:700 25px/1.1 Alegreya,serif}.yr p{margin:0 0 6px}
 .iss{border-top:1px solid var(--edge);padding:12px 0}.iss p{margin:0}
@@ -147,7 +148,7 @@ function card(){const s=$('#side'),p=get(sel);s.hidden=!p;if(!p)return;const r=r
  ${p.note?`<p>${esc(p.note).replace(/\n/g,'<br>')}</p>`:''}${p.lost&&!p.photo?'<p class="mute">Портрет не перенесён с прежнего сайта</p>':''}
  ${B('Родители',p.par.map(a=>`<div>${lk(a)}</div>`))}${B('Супруги',p.sp.map(a=>`<div>${lk(a.p)} <span class="mute">${spw(a.p,a.f)}</span></div>`))}${B('Дети',p.ch.map(a=>`<div>${lk(a)}</div>`))}${B('Братья и сёстры',sib.map(a=>`<div>${lk(a)}</div>`))}
  ${B('События',p.events.map(evs))}${B('Места',p.places.map(a=>`<p><b>${esc(a.title)}</b>${a.text?`<br>${esc(a.text)}`:''}</p>`))}
- <div class="row"><button class="btn go" data-edit>Изменить</button><button class="btn" data-add>Добавить родственника</button>${p.id!=D.me?'<button class="btn" data-me>Считать родство отсюда</button>':''}</div>`;s.scrollTop=0}
+ <div class="row"><button class="btn go" data-edit>Изменить</button><button class="btn" data-links>Изменить связи</button><button class="btn" data-add>Добавить родственника</button>${p.id!=D.me?'<button class="btn" data-me>Считать родство отсюда</button>':''}</div>`;s.scrollTop=0}
 function form(add){const p=add?{first:'',last:'',maiden:'',sex:'M',birth:'',birthPlace:'',death:'',note:''}:get(sel),b=get(sel),I=(n,t,v)=>`<label>${t}<input name="${n}" value="${esc(v)}"></label>`;
  $('#side').innerHTML=`<form><h2>${add?'Новый родственник':'Правка'}</h2>${add?`<label>Кем приходится: ${esc(full(b))}<select name="kind"><option value="child">Сын или дочь</option><option value="spouse">Муж или жена</option>${b.par.length<2?'<option value="parent">Отец или мать</option>':''}</select></label>${b.sp.length?`<label>Второй родитель (для сына или дочери)<select name="other"><option value="">Не указан</option>${b.sp.map(s=>`<option value="${s.p.id}">${esc(full(s.p))}</option>`).join('')}</select></label>`:''}`:''}
  ${I('first','Имя и отчество',p.first)}${I('last','Фамилия',p.last)}${I('maiden','Фамилия при рождении, если менялась',p.maiden)}<label>Пол<select name="sex"><option value="M">Мужской</option><option value="F" ${p.sex=='F'?'selected':''}>Женский</option></select></label>
@@ -155,6 +156,7 @@ function form(add){const p=add?{first:'',last:'',maiden:'',sex:'M',birth:'',birt
  <div class="row"><button class="btn go">Готово</button><button type="button" class="btn" data-id="${sel}">Отмена</button></div></form>`;
  $('#side form').onsubmit=async e=>{e.preventDefault();const F=e.target.elements,er=t=>$('#side .err').textContent=t,v={};if(hosted&&!db)return er(dbErr||'Данные ещё загружаются, попробуйте через пару секунд.');for(const n of['first','last','maiden','birthPlace','note'])v[n]=F[n].value.trim();v.sex=F.sex.value;
   if(!v.first)return er('Укажите имя.');for(const n of['birth','death']){v[n]=fromInput(F[n].value);if(v[n]===null)return er('Дату запишите как 12.06.1986 или просто 1986.')}v.dead=F.dead.checked||!!v.death;
+  if(!add&&v.sex!=p.sex&&D.families.some(f=>f.h==p.id||f.w==p.id))return er('Пол нельзя сменить, пока указаны супруги или дети. Сначала уберите эти связи.');
   if(F.photo.files[0])try{v.photo=await shrink(F.photo.files[0]);v.avatar=null;v.newPhoto=true}catch{return er('Не удалось открыть эту фотографию. Попробуйте JPG или PNG.')}
   if(!add)Object.assign(p,v);else{const id='N'+Date.now().toString(36),k=F.kind.value;if(k=='parent'&&b.par.some(a=>a.sex==v.sex))return er(v.sex=='M'?'Отец уже указан.':'Мать уже указана.');
    if(k=='spouse'&&v.sex==b.sex||k=='child'&&!/[MF]/.test(b.sex))return er('Проверьте пол.');
@@ -164,6 +166,40 @@ function form(add){const p=add?{first:'',last:'',maiden:'',sex:'M',birth:'',birt
    if(k=='parent'){const f=D.families.find(f=>f.kids.includes(b.id)&&!f[sl(v.sex)]);if(!f)nf({[sl(v.sex)]:id,kids:[b.id]});else{f.kids=f.kids.filter(z=>z!=b.id);const o=f[v.sex=='F'?'h':'w'];if(!f.kids.length)D.families.splice(D.families.indexOf(f),1);nf({[sl(v.sex)]:id,[v.sex=='F'?'h':'w']:o,kids:[b.id]})}}sel=id}
   change()};s0()}
 const s0=()=>{$('#side').scrollTop=0};
+// Правка связей: сначала черновик, затем одна проверенная запись
+const slot=s=>s=='F'?'w':'h',other=s=>s=='F'?'h':'w';let fid=0;const newId=()=>'F'+Date.now().toString(36)+(fid++).toString(36);
+function setParents(id,h,w){for(const f of[...D.families])if(f.kids.includes(id)){if(f.h==h&&f.w==w)return;f.kids=f.kids.filter(k=>k!=id);if(!f.kids.length&&(!(f.h&&f.w)||!f.married&&!f.div))D.families.splice(D.families.indexOf(f),1)}
+ if(!h&&!w)return;let f=D.families.find(f=>f.h==h&&f.w==w);if(!f)D.families.push(f={id:newId(),h,w,married:false,div:false,kids:[]});f.kids.push(id)}
+const parentOf=(p,s)=>p.par.find(a=>a.sex==s)?.id||'';
+function links(){if(hosted&&!db)return note(dbErr||'Данные ещё загружаются, попробуйте через пару секунд.');
+ const p=get(sel),me=slot(p.sex),ot=other(p.sex),os=p.sex=='F'?'M':'F',status=f=>f.div?'d':f.married?'m':'n';
+ const sp=[];for(const s of p.sp)if(!sp.some(x=>x.id==s.p.id))sp.push({id:s.p.id,st:status(s.f)});
+ const S={h:parentOf(p,'M'),w:parentOf(p,'F'),sp,ch:p.ch.map(c=>({id:c.id,o:parentOf(c,os)}))},O=JSON.parse(JSON.stringify(S));
+ const nm=q=>[q.last,q.first].filter(Boolean).join(' ')+(year(q.birth)?', '+year(q.birth):''),people=[...D.people].sort((a,b)=>nm(a).localeCompare(nm(b),'ru'));
+ const opts=(list,v,none)=>`<option value="">${none}</option>`+list.map(q=>`<option value="${q.id}" ${q.id==v?'selected':''}>${esc(nm(q))}</option>`).join('');
+ const down=new Set([p]);for(const q of down)for(const c of q.ch)down.add(c);const anc=up(p);
+ const ST=[['m','В браке'],['d','В разводе'],['n','Не в браке']];
+ const paint=focus=>{const par=(k,s,t)=>`<label>${t}<select name="${k}">${opts(people.filter(q=>q.sex==s&&!down.has(q)),S[k],'Не указан'+(s=='F'?'а':''))}</select></label>`,rm=(k,i,q)=>`<button type="button" class="lnk" data-rm="${k}" data-i="${i}" aria-label="Убрать связь: ${esc(full(q))}">Убрать</button>`;
+  $('#side').innerHTML=`<form><h2>Связи</h2><p>${esc(full(p))}</p><p class="mute">Здесь меняются только связи. Сами люди остаются в древе.</p>
+  <h3>Родители</h3>${par('h','M','Отец')}${par('w','F','Мать')}
+  <h3>${p.sex=='F'?'Мужья':'Жёны'}</h3>${S.sp.map((s,i)=>`<div class="link"><div><b>${esc(full(get(s.id)))}</b>${rm('sp',i,get(s.id))}</div><label>Отношения<select name="st${i}">${ST.map(([v,n])=>`<option value="${v}" ${v==s.st?'selected':''}>${n}</option>`).join('')}</select></label></div>`).join('')}
+  <label>${p.sex=='F'?'Добавить мужа':'Добавить жену'}<select name="addsp">${opts(people.filter(q=>q.sex==os&&!anc.has(q)&&!down.has(q)&&!S.sp.some(s=>s.id==q.id)),'','Выберите человека')}</select></label>
+  <h3>Дети</h3>${S.ch.map((c,i)=>{const q=get(c.id),was=parentOf(q,p.sex),L=[...new Set([...S.sp.map(s=>s.id),parentOf(q,os),c.o].filter(Boolean))].map(get);return`<div class="link"><div><b>${esc(full(q))}</b>${rm('ch',i,q)}</div>${was&&was!=p.id?`<p class="mute">Сейчас ${p.sex=='F'?'мать':'отец'}: ${esc(full(get(was)))}. Запись будет заменена.</p>`:''}<label>${p.sex=='F'?'Отец':'Мать'}<select name="o${i}">${opts(L,c.o,'Не указан'+(os=='F'?'а':''))}</select></label></div>`}).join('')}
+  <label>Добавить ребёнка<select name="addch">${opts(people.filter(q=>!anc.has(q)&&!S.sp.some(s=>s.id==q.id)&&!S.ch.some(c=>c.id==q.id)),'','Выберите человека')}</select></label>
+  <p class="mute">Если человека ещё нет в древе, вернитесь в карточку и нажмите «Добавить родственника».</p><p class="err" role="alert"></p>
+  <div class="row"><button class="btn go">Готово</button><button type="button" class="btn" data-id="${p.id}">Отмена</button></div></form>`;
+  const F=$('#side form');if(focus)F.elements[focus]?.focus({preventScroll:true});
+  F.onchange=e=>{const n=e.target.name,v=e.target.value,i=+n.slice(n.startsWith('st')?2:1);if(n=='h'||n=='w')S[n]=v;else if(n=='addsp'){if(v)S.sp.push({id:v,st:'m'})}else if(n=='addch'){if(v)S.ch.push({id:v,o:parentOf(get(v),os)})}else if(n.startsWith('st'))S.sp[i].st=v;else S.ch[i].o=v;const y=$('#side').scrollTop;paint(n);$('#side').scrollTop=y};
+  F.onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;S[b.dataset.rm].splice(+b.dataset.i,1);const y=$('#side').scrollTop;paint('add'+b.dataset.rm);$('#side').scrollTop=y};
+  F.onsubmit=e=>{e.preventDefault();if(JSON.stringify(S)==JSON.stringify(O))return card();const before=JSON.stringify(D.families),bad=apply();if(bad){D.families=JSON.parse(before);index();$('#side .err').textContent=bad;return}change()}};
+ const apply=()=>{const pair=id=>D.families.filter(f=>f[me]==p.id&&f[ot]==id);
+  for(const c of O.ch)if(!S.ch.some(x=>x.id==c.id))setParents(c.id,...(p.sex=='F'?[c.o,'']:['',c.o]));
+  for(const c of S.ch){const w=O.ch.find(x=>x.id==c.id);if(!w||w.o!=c.o)setParents(c.id,...(p.sex=='F'?[c.o,p.id]:[p.id,c.o]))}
+  for(const s of O.sp)if(!S.sp.some(x=>x.id==s.id)){const F=pair(s.id);if(F.some(f=>f.kids.length))return`${full(get(s.id))}: есть общие дети. Сначала укажите детям другого родителя или уберите их из списка.`;D.families=D.families.filter(f=>!F.includes(f))}
+  for(const s of S.sp){let F=pair(s.id);const w=O.sp.find(x=>x.id==s.id);if(!F.length){F=[{id:newId(),h:'',w:'',married:false,div:false,kids:[]}];F[0][me]=p.id;F[0][ot]=s.id;D.families.push(F[0]);F[0].married=s.st=='m';F[0].div=s.st=='d'}else if(!w||w.st!=s.st)for(const f of F){f.married=s.st=='m';f.div=s.st=='d'}}
+  if(S.h!=O.h||S.w!=O.w)setParents(p.id,S.h,S.w);
+  index();for(const q of D.people){const U=up(q);for(const a of U.keys())if(a.par.includes(q))return`Получается круг: ${full(q)} оказывается собственным предком. Проверьте родителей и детей.`;for(const s of q.sp)if(U.has(s.p))return`${full(s.p)} не может быть и предком, и супругом: ${full(q)}.`}return''};
+ paint();s0()}
 async function shrink(f){const b=await createImageBitmap(f),k=Math.min(1,1200/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.86)}
 function change(){dirty=true;hosted?persist():$('#save').hidden=false;index();L=layout();show(view);card();if(view=='tree')center(sel)}
 // Страницы
@@ -210,7 +246,7 @@ function gedcom(){const o=['0 HEAD','1 SOUR SILA_RODA','1 GEDC','2 VERS 5.5.1','
 function open(id){sel=id;card();if(view=='tree'){draw();const o=L.pos.get(get(id));if(o){const x=V.x+o.x*V.s,y=V.y+o.y*V.s;if(V.s<.45||x<0||y<0||x+W*V.s>T.clientWidth||y+H*V.s>T.clientHeight||innerWidth<761)center(id,Math.max(V.s,.7))}}}
 document.addEventListener('click',e=>{const t=e.target,c=s=>t.closest(s);let b;if(!c('.find'))$('#hits').hidden=true;
  if(c('#tree')&&moved>5)return;if(b=c('nav button')){if(innerWidth<761&&sel){sel=null;card()}return show(b.dataset.v)}if(b=c('[data-z]'))return zoom(+b.dataset.z);if(c('#fit'))return fit();if(c('#home')){open(D.me);return center(D.me,.85)}
- if(c('[data-close]')){sel=null;card();return view=='tree'&&draw()}if(c('[data-edit]'))return form(false);if(c('[data-add]'))return form(true);if(c('[data-me]')){if(hosted&&!db)return;D.me=sel;return change()}
+ if(c('[data-close]')){sel=null;card();return view=='tree'&&draw()}if(c('[data-edit]'))return form(false);if(c('[data-add]'))return form(true);if(c('[data-links]'))return links();if(c('[data-me]')){if(hosted&&!db)return;D.me=sel;return change()}
  if(b=c('[data-del]')){if(hosted&&!db)return;D.people=D.people.filter(p=>p.id!=b.dataset.del);if(sel==b.dataset.del)sel=null;return change()}
  if(b=c('[data-pic]')){$('#dlg img').src=b.firstChild.src;return $('#dlg').showModal()}if(c('#dlg'))return $('#dlg').close();
  if(c('#ged'))return save('sila-roda.ged',gedcom(),'text/plain').catch(()=>{});
