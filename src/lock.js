@@ -19,6 +19,7 @@ const put = data => {
   return name;
 };
 const files = [], seen = new Map();
+let map = '';
 let html = fs.readFileSync(src, 'utf8').replace('<html lang="ru">', '<html lang="ru" class="guest">'); // родным только просмотр
 if (!html.includes('class="guest"')) throw Error('Не найден тег html');
 // Правила загрузки берутся от страницы входа: они строже к чужим сайтам и разрешают грузить свои снимки
@@ -28,7 +29,9 @@ html = html.replace(/data:((?:image|video)\/[\w+-]+);base64,([A-Za-z0-9+/=]{200,
   if (!seen.has(b64)) { seen.set(b64, files.length); files.push([put(Buffer.from(b64, 'base64')), type]); }
   return `data:${type},m${seen.get(b64)}`;
 });
-const main = put(zlib.gzipSync(JSON.stringify({ html, files }), { level: 9 }));
+// Карта нужна только разделу «Места», поэтому грузится отдельно, сразу после древа
+html = html.replace(/(<script type="application\/json" id="geo">)(.+?)(<\/script>)/s, (_, a, geo, b) => { map = put(zlib.gzipSync(geo, { level: 9 })); return a + b; });
+const main = put(zlib.gzipSync(JSON.stringify({ html, files, map }), { level: 9 }));
 fs.writeFileSync(path.join(out, 'site.json'), JSON.stringify({ salt: salt.toString('base64'), main }));
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
 fs.writeFileSync(path.join(out, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
@@ -58,6 +61,7 @@ const load = async (url, opt) => { // связь на телефоне рвёт�
     await pause(700 * i);
   }
 };
+const unzip = b => new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
 const start = async () => {
   const m = JSON.parse(new TextDecoder().decode(await load('site.json?' + Date.now(), { cache: 'no-store' })));
   return { salt: Uint8Array.from(atob(m.salt), c => c.charCodeAt(0)), body: await load(m.main) };
@@ -75,8 +79,9 @@ document.querySelector('form').addEventListener('submit', async e => {
     const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(input.value.trim().normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
     const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: ${ROUNDS} }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     const open = b => crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b, 0, 12) }, key, new Uint8Array(b, 12));
-    const { html, files } = JSON.parse(await new Response(new Blob([await open(body)]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+    const { html, files, map } = JSON.parse(await unzip(await open(body)));
     document.open(); document.write(html); document.close();
+    if (map) load(map).then(open).then(unzip).then(t => { document.getElementById('geo').textContent = t; dispatchEvent(new Event('geo')); }, () => dispatchEvent(new Event('nogeo')));
     pictures(files, open);
   } catch (err) {
     clearTimeout(slow); btn.disabled = false;

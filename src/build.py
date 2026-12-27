@@ -1,4 +1,4 @@
-"""Сборка сайта: python3 -I build.py древо.ged настройки.json шаблон.html папка_шрифтов папка_фото итог.html [архив.json папка_снимков загруженные.json]
+"""Сборка сайта: python3 -I build.py древо.ged настройки.json шаблон.html папка_шрифтов папка_фото итог.html [архив.json папка_снимков загруженные.json карта.json]
 Архив: новые люди и связи, документы, снимки, запросы. Формат показан в example/archive.json.
 Итог: файл целиком, рядом -claude.html (снимки лежат в хранилище страницы) и -guest.html (без закрытых записей).
 Фото из папки берутся по имени <первые 12 символов имени файла в ссылке>.<расширение>"""
@@ -93,8 +93,9 @@ if arch:
         for k in x['people']+x.get('guess',[]): assert k in by,(x['id'],k)
         assert not x.get('doc') or x['doc'] in docs,x
     for p in people:
+        for e in p['events']: assert set(e.get('via',[]))<={x['id'] for x in arch.get('places',[])},e
         for d in [*p.get('src',{}).values(),*(e.get('src') for e in p['events'])]: assert not d or d in docs,(p['id'],d)
-for k in ('docs','media','tasks','asks'): data[k]=arch.get(k,[])
+for k in ('docs','media','tasks','asks','places'): data[k]=arch.get(k,[])
 def version(kind):
     """kind: full, claude или guest. Строки с «§» и записи priv остаются только у владельца"""
     d=json.loads(json.dumps(data));own=kind!='guest'
@@ -118,6 +119,7 @@ def version(kind):
         if kind=='claude' and f in blob: m['blob']=blob[f]
         else: m['src']='data:image/jpeg;base64,'+base64.b64encode(open(f'{imgs}/{f}.jpg','rb').read()).decode()
     return json.dumps(d,ensure_ascii=False).replace('<','\\u003c')
+geo=open(sys.argv[10],encoding='utf-8').read().replace('<','\\u003c') if len(sys.argv)>10 else ''
 css=''
 for fam,d,ws in (('Onest','onest',(400,500,600)),):
     for w in ws:
@@ -127,6 +129,6 @@ for fam,d,ws in (('Onest','onest',(400,500,600)),):
 h=open(tpl,encoding='utf-8').read().replace('/*FONTS*/',css)
 CSP='''<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:">'''
 for kind,end in (('full',''),('claude','-claude'),('guest','-guest')):
-    html=h.replace('<!--CSP-->','' if kind=='claude' else CSP).replace('"DATA"',version(kind))   # внутри Claude правила задаёт сама страница
+    html=h.replace('<!--CSP-->','' if kind=='claude' else CSP).replace('"DATA"',version(kind)).replace('"GEO"',geo)   # внутри Claude правила задаёт сама страница
     path=out.replace('.html',end+'.html');open(path,'w',encoding='utf-8').write(html);print(path,round(len(html)/1e6,1),'МБ')
 print(len(people),'людей',len(data['families']),'семей; медиа внутри:',got,'не перенесено:',miss,'снимков в архиве:',len(data['media']))
